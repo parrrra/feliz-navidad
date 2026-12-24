@@ -29,6 +29,7 @@ button:focus-visible{outline:3px solid var(--nieve);outline-offset:4px}
 .guirnalda{stroke:var(--rosa);stroke-width:2}
 .punto{fill:var(--nieve)}
 .luz{fill:var(--oro)}
+.simbolo{fill:none;stroke:var(--vino);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .halo{fill:var(--oro);opacity:.2}
 .estrella{fill:var(--oro)}
 .fondo{position:absolute;inset:0;width:100%;height:100%;fill:var(--rosa);opacity:.75}
@@ -100,6 +101,7 @@ button:focus-visible{outline:3px solid var(--nieve);outline-offset:4px}
       <p>El regalo es para leer, así que ve buscando manta y sofá. No cabía por la chimenea de esta página, por eso te lo da él en persona.</p>
       <p>Feliz Navidad,</p>
       <p class="firma">Papá Noel<br>(y David)</p>
+      <p>P. D. Tu horóscopo de hoy: las estrellas se han alineado, Géminis anda tramando algo y te espera una noche entera en la academia. Dormir no sale en los astros.</p>
     </div>
   </section>
 </main>
@@ -120,13 +122,30 @@ function circulo(padre, x, y, r, clase) {
   return c;
 }
 
-// Una estrella en cada vértice del árbol y una luz en cada pico de guirnalda.
+// Una estrella en cada vértice del árbol y una bola en cada pico de guirnalda.
 const puntos = document.getElementById('puntos');
 [[146,148],[172,143],[106,256],[142,249],[62,392],[180,402],
  [254,148],[228,143],[294,256],[258,249],[338,392],[220,402]]
   .forEach(([x, y]) => circulo(puntos, x, y, 4.5, 'punto'));
-[[205,160],[176,225],[222,262],[124,332],[180,356],[238,318]]
-  .forEach(([x, y], i) => circulo(puntos, x, y, 9, 'luz').style.setProperty('--i', i));
+// Bolas: Géminis arriba, los cuatro elementos y una luna.
+[[205,160,'M-6-7Q0-4 6-7M-6 7Q0 4 6 7M-2.6-5.6V5.6M2.6-5.6V5.6'],
+ [176,225,'M0-8 7 5H-7Z'],
+ [222,262,'M0 8 7-5H-7Z'],
+ [124,332,'M0-8 7 5H-7ZM-6 0H6'],
+ [180,356,'M3-8A8 8 0 1 0 8 4 7 7 0 0 1 3-8Z'],
+ [238,318,'M0 8 7-5H-7ZM-6 0H6']]
+  .forEach(([x, y, simbolo], i) => {
+    const bola = document.createElementNS(NS, 'g');
+    bola.setAttribute('class', 'luz');
+    bola.setAttribute('transform', `translate(${x} ${y})`);
+    bola.style.setProperty('--i', i);
+    circulo(bola, 0, 0, 14.5);
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('class', 'simbolo');
+    p.setAttribute('d', simbolo);
+    bola.append(p);
+    puntos.append(bola);
+  });
 
 // Cielo de fondo: posiciones repartidas, siempre iguales.
 const fondo = document.getElementById('fondo');
